@@ -9702,10 +9702,11 @@ function renderQuizToMain(exam, onlyType, backExpr){
   ['choice','multi','short','essay'].forEach(type=>{
     if(onlyType&&type!==onlyType) return;
     const sec=exam[type];
-    if(!sec) return;
+    if(!sec||!(sec.items||[]).length) return;
     const sh=document.createElement('div');
     sh.className='section-head';
-    sh.innerHTML='<div class="st">'+sec.head+'</div><div class="sd">'+setDispName(sec.desc||'')+'</div>';
+    var sdTxt=(sec.desc&&sec.desc!==curSet&&sec.desc!==sec.head)?setDispName(sec.desc):'';
+    sh.innerHTML='<div class="st">'+sec.head+'</div>'+(sdTxt?'<div class="sd">'+sdTxt+'</div>':'');
     box.appendChild(sh);
     sec.items.forEach((item,idx)=>{
       var zloc=type+':'+idx;
