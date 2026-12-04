@@ -6045,7 +6045,7 @@ function showRawBlanks(code,k){
     var _poemMode=blankIsPoem(v), _lecMode=!_poemMode&&blankIsLecture(v,k);
     for(var _i=0;_i<v.sections.length;_i++){
       var _sec=v.sections[_i]||{};
-      html+='<div style="font-size:16px;font-weight:bold;color:#b5482e;margin:14px 0 6px">'+escHtml(_sec.h||'')+'</div>';
+      html+='<div class="blank-sec">'+escHtml(_sec.h||'')+'</div>';
       if(_poemMode){ html+=renderPoemRaw(_sec); }
       else if(_lecMode){ html+=renderLectureRaw(_sec); }
       else { html+='<div style="white-space:pre-wrap;line-height:1.9;font-size:15px;padding:10px 4px">'+escHtml(_sec.c||'')+'</div>'; }
@@ -6054,6 +6054,7 @@ function showRawBlanks(code,k){
     html+='<div style="padding:10px 4px;color:#888">（该资料暂无内容）</div>';
   }
   document.getElementById('main-content').innerHTML=html;
+  document.querySelectorAll('.scratch').forEach(function(el){ el.onclick=function(){ this.classList.add('revealed'); }; });
   window.bindScrollSave(code,'rawbk',k,v.title||k);
 }
 function escHtml(t){
@@ -6095,12 +6096,13 @@ function renderPoemRaw(sec){
   });
   return out;
 }
-var LEC_L1=/^[一二三四五六七八九十]+、/, LEC_L3=/^[（(]\d{1,2}[)）]/, LEC_L4=/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮]/, LEC_L2=/^\d{1,2}[\.、]/, LEC_ANS=/^答[:：]/;
+var LEC_L1=/^[一二三四五六七八九十]+、/, LEC_L3=/^[（(]\d{1,2}[)）]/, LEC_L4=/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮]/, LEC_L2=/^\d{1,2}[\.、]/, LEC_L5=/^[a-z][\.、]/, LEC_ANS=/^答[:：]/;
 function _lectureLevel(ln){
   if(LEC_ANS.test(ln)) return 'ans';
   if(LEC_L1.test(ln)) return 'l1';
   if(LEC_L3.test(ln)) return 'l3';
   if(LEC_L4.test(ln)) return 'l4';
+  if(LEC_L5.test(ln)) return 'l5';
   if(LEC_L2.test(ln)) return 'l2';
   return 'normal';
 }
@@ -6115,27 +6117,38 @@ function blankIsLecture(v,k){
   return total>0 && mark/total>=0.12;
 }
 function renderLectureRaw(sec){
-  var lines=String(sec.c||'').split('\n'), blocks=[], prev=null;
+  var lines=String(sec.c||'').split('\n');
+  var groups=[], card=null, curItem=null;
+  function pushItem(lv,text){ var c=card; if(!c){ c={head:'',items:[]}; groups.push(c); } c.items.push({lv:lv,text:text}); curItem=c.items[c.items.length-1]; }
   lines.forEach(function(raw){
     var ln=raw.trim();
     if(!ln) return;
     if(ln===String(sec.h||'').trim()) return;
     var lv=_lectureLevel(ln);
-    if(lv!=='normal'){ blocks.push({level:lv,text:ln}); prev=blocks[blocks.length-1]; return; }
-    if(prev){ prev.text=_joinWrap(prev.text,ln); return; }
-    blocks.push({level:'normal',text:ln}); prev=blocks[blocks.length-1];
+    if(lv==='l1'){ card=null; curItem=null; groups.push({type:'l1',text:ln}); return; }
+    if(lv==='l2'){ card={head:ln,items:[]}; groups.push(card); curItem=null; return; }
+    if(lv==='ans'){ pushItem('ans',ln); return; }
+    if(lv==='l3'||lv==='l4'||lv==='l5'){ pushItem(lv,ln); return; }
+    if(curItem){ curItem.text=_joinWrap(curItem.text,ln); } else { pushItem('normal',ln); }
   });
-  var st={
-    l1:'margin:16px 0 8px;font-weight:700;font-size:15.5px;color:#b5482e',
-    l2:'margin:12px 0 6px;font-weight:700;font-size:15px;color:#2b2b2b',
-    l3:'margin:8px 0 4px;padding-left:14px;font-weight:600;font-size:14.5px;color:#333',
-    l4:'margin:6px 0;padding-left:22px;font-size:14.5px;color:#333;line-height:1.9',
-    ans:'margin:6px 0;padding:8px 12px;background:#faf7f1;border-radius:6px;line-height:1.9;font-size:14.5px;color:#333',
-    normal:'margin:8px 0;text-indent:2em;line-height:1.9;font-size:15px;color:#333'
-  };
-  var out='';
-  blocks.forEach(function(b){ out+='<div style="'+st[b.level]+'">'+escHtml(b.text)+'</div>'; });
-  return out;
+  var html='';
+  groups.forEach(function(g){
+    if(g.type==='l1'){ html+='<div class="kt-subhd kt-zhang">'+escHtml(g.text)+'</div>'; return; }
+    if(!g.items.length){ html+='<div class="kd-item" style="padding:6px 0">'+autoBlank(escHtml(g.head))+'</div>'; return; }
+    html+='<div class="kd-block">';
+    if(g.head) html+='<div class="blank-kdhead"><span class="kd-title">'+autoBlank(escHtml(g.head))+'</span></div>';
+    html+='<div class="kd-body">';
+    g.items.forEach(function(it){
+      var st='padding-left:14px;';
+      if(it.lv==='l4') st='padding-left:22px;';
+      if(it.lv==='l5') st='padding-left:28px;';
+      if(it.lv==='ans') st='background:#faf7f1;border-radius:6px;padding:8px 12px;';
+      var body=(it.lv==='ans')?escHtml(it.text):autoBlank(escHtml(it.text));
+      html+='<div class="kd-item" style="'+st+'">'+body+'</div>';
+    });
+    html+='</div></div>';
+  });
+  return html;
 }
 
 function pgref(t){ return (t||'').replace(/P\d{2,3}(?:-\d{2,3})?/g,'<span class="pgref">$&</span>'); }
