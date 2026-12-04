@@ -1395,9 +1395,9 @@ function buildSidebar(code){
   const allSets=Object.keys(s.sets||{});
   const allQA=Object.keys(s.qa||{});
   const allBlanks=Object.keys(s.blanks||{});
-  const yearSets=allSets.filter(function(k){ return /^\d{4}/.test(k); }).sort(yearSetSort);
+  const yearSets=allSets.filter(function(k){ return /^\d{4}/.test(k)||k.indexOf('历年真题')>=0; }).sort(yearSetSort);
   const predSets=allSets.filter(function(k){ if(code==='15040'&&k==='考前黄金卷1') return false; return k.indexOf('黄金卷')>=0||k.indexOf('模拟')>=0||k.indexOf('预测')>=0||k.indexOf('押题')>=0; });
-  var practiceSets=allSets.filter(function(k){ if(/^\d{4}/.test(k)) return false; if(k==='官方笔记') return false; if(k.indexOf('黄金卷')>=0||k.indexOf('模拟')>=0||k.indexOf('预测')>=0||k.indexOf('押题')>=0) return false; return true; });
+  var practiceSets=allSets.filter(function(k){ if(/^\d{4}/.test(k)) return false; if(k==='官方笔记') return false; if(k.indexOf('历年真题')>=0) return false; if(k.indexOf('黄金卷')>=0||k.indexOf('模拟')>=0||k.indexOf('预测')>=0||k.indexOf('押题')>=0) return false; return true; });
   if(code==='15043'){ practiceSets=[]; } // 史纲练习类习题已归入「专项训练」
   var predQA=allQA.filter(function(k){ if(code==='15043'||code==='15044'||code==='15040'){ return false; } return isPredKw(k)&&k!=='决胜3小时'; }); // 史纲/马原/新思想冲刺简答、论述归专项训练（合并库）
   var predQAShort=predQA.filter(function(k){ return k.indexOf('简答')>=0||k.indexOf('密押主观题')>=0||k.indexOf('10页纸')>=0||k.indexOf('章节主观题汇总')>=0; });
@@ -1410,12 +1410,12 @@ function buildSidebar(code){
   const coreBlanks=allBlanks.filter(function(k){ var v=s.blanks[k]; return v&&v.type!=='raw'&&k.indexOf('核心考点')>=0; });
   const blankCards=allBlanks.filter(function(k){ var v=s.blanks[k]; return v&&v.type!=='raw'&&k.indexOf('核心考点')<0&&k!=='万能答题模板'; });
   const hasTpl=!!((s.qa&&s.qa['万能答题模板'])||(s.blanks&&s.blanks["万能答题模板"]));
-  if(code==='15044'||code==='15040'||code==='11344'||code==='11501'||code==='00536'||code==='00537'||code==='00538'||code==='00539'||code==='00540'||code==='00821'||code==='00037'||code==='00541'||code==='11346'||code==='00816'||code==='13426'||code==='10396'||code==='00815'||code==='14287'){ practiceQA.length=0; practiceRaw.length=0; practiceSets=[]; } // 马原/新思想练习类主观题已全部并入专项训练；11344 及 9 门汉语言课背诵资料只走主观题背诵（声明后再清空）；00816/13426/10396/00815 广东选修背诵资料同理只走主观题背诵；14287 唐诗宋词研究无练习/真题套卷，背诵资料只走主观题背诵
+  if(code==='15044'||code==='15040'||code==='11344'||code==='11501'||code==='00536'||code==='00537'||code==='00538'||code==='00539'||code==='00540'||code==='00821'||code==='00037'||code==='00541'||code==='11346'||code==='00816'||code==='13426'||code==='10396'||code==='00815'||code==='14287'){ practiceQA.length=0; practiceRaw.length=0; practiceSets=practiceSets.filter(function(k){ return k.indexOf('网校·章节练习')===0; }); } // 马原/新思想练习类主观题已全部并入专项训练；11344 及 9 门汉语言课背诵资料只走主观题背诵（声明后再清空）；00816/13426/10396/00815 广东选修背诵资料同理只走主观题背诵；14287 唐诗宋词研究无练习/真题套卷，背诵资料只走主观题背诵
   function esc(k){ return k.replace(/'/g,''); }
   function item(mod,ks,cls){
     var h='';
     for(var i=0;i<ks.length;i++){
-      var k=ks[i], lab=k;
+      var k=ks[i], lab=setDispName(k);
       if(Array.isArray(k)){ lab=k[1]; k=k[0]; }
       var chs=navChapters(code,mod,k);
       var go='navGo(\''+code+'\',\''+mod+'\',\''+esc(k)+'\')';
@@ -1573,8 +1573,12 @@ function buildSidebar(code){
     var skillSrc={};
     ['阅读判断专项真题讲解（2017-2022）','阅读选择专项真题讲解（2017-2022）','概括段落大意和补全句子专项真题讲解（2017-2022）','填句补文专项真题讲解（2017-2022）','填词补文·完型补文做题技巧总结（内部讲义下）','填词补文历年真题精讲（2017-2022）','完型补文做题法则与历年真题精讲（2017-2022）','考前押题作文','作文背诵模板','作文最新版','高频词汇','词组表','常考动词与时态变化（曹胖指定必背动词表）','常考副词与易考词性转换（附件二+附录1）','做题方法与技巧','应试技巧（新题型）','自考英语二课后题答案（教材课后练习参考答案）'].forEach(function(k){ skillSrc[k]=1; });
     var practiceRaw2=practiceRaw.filter(function(k){ return !skillSrc[k]; });
-    html+='<div class="nav-item nav-sec" data-mod="practice" onclick="toggleNavSec(\'practice\');showPractice(\''+code+'\')"><span class="nav-toggle">▶</span>✏️ 练习/刷题</div>'
-      +group('practice',[{icon:'📝',label:'主观题',items:practiceQA},{icon:'🔍',label:'挖空',items:practiceRaw2.concat(coreBlanks)},{icon:'📋',label:'试卷',items:practiceSets}]);
+    var practiceNav='<div class="nav-item nav-sec" data-mod="practice" onclick="toggleNavSec(\'practice\');showPractice(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>';
+    if(!practiceQA.length && !practiceRaw2.length && !coreBlanks.length){
+      html+=practiceNav+sub('practice',practiceSets);
+    } else {
+      html+=practiceNav+group('practice',[{icon:'📝',label:'主观题',items:practiceQA},{icon:'🔍',label:'挖空',items:practiceRaw2.concat(coreBlanks)},{icon:'📋',label:'试卷',items:practiceSets}]);
+    }
   }
   if(allQA.length>0&&code!=='13000'&&code!=='15043'&&code!=='15044'){ // 15043/15044 主观题已全部并入专项训练合并库，删除独立入口
     var __qal=allQA.filter(function(k){ return !(code==='13000'&&k==='决胜3小时'); });
@@ -1811,7 +1815,7 @@ function showOverview(code){
   var allBlanks = Object.keys(s.blanks||{});
   
   // 1. 历年真题
-  var yearSets = allSets.filter(function(k){ return /^\d{4}/.test(k); }).sort(yearSetSort);
+  var yearSets = allSets.filter(function(k){ return /^\d{4}/.test(k)||k.indexOf('历年真题')>=0; }).sort(yearSetSort);
   
   // 2. 主观题背诵
   var qaCount = allQA.length;
@@ -1857,6 +1861,7 @@ function showOverview(code){
   var practiceSets = allSets.filter(function(k){
     if(/^\d{4}/.test(k)) return false;
     if(k==='官方笔记') return false;
+    if(k.indexOf('历年真题')>=0) return false;
     if(k.indexOf('黄金卷')>=0||k.indexOf('模拟')>=0||k.indexOf('预测')>=0||k.indexOf('押题')>=0) return false;
     return true;
   });
@@ -1865,7 +1870,7 @@ function showOverview(code){
     return true;
   });
   var practiceCount = practiceSets.length + practiceQA.length + practiceRaw.length;
-  if(code==='11344'||code==='11501'||code==='00536'||code==='00537'||code==='00538'||code==='00539'||code==='00540'||code==='00821'||code==='00037'||code==='00541'||code==='11346'||code==='00816'||code==='13426'||code==='10396'||code==='00815'||code==='14287'){ practiceCount=0; } // 11344 及 9 门汉语言课无练习/刷题独立区，背诵资料统一走主观题背诵；00816/13426/10396/00815 广东选修同理；14287 唐诗宋词研究同理
+  if(code==='11344'||code==='11501'||code==='00536'||code==='00537'||code==='00538'||code==='00539'||code==='00540'||code==='00821'||code==='00037'||code==='00541'||code==='11346'||code==='00816'||code==='13426'||code==='10396'||code==='00815'||code==='14287'){ practiceCount=Object.keys(s.sets||{}).filter(function(k){ return k.indexOf('网校·章节练习')===0; }).length; } // 11344 及 9 门汉语言课无练习/刷题独立区，背诵资料统一走主观题背诵；00816/13426/10396/00815 广东选修同理；14287 唐诗宋词研究同理；网校章节练习单独保留练习/刷题入口
   var sprintPractice=[];
   practiceQA.forEach(function(k){ if(k!=='主观题汇总密训'&&k!=='决胜3小时') sprintPractice.push(k); });
   practiceRaw.forEach(function(k){ if(!practiceSkillSrc[k]&&k!=='重点词汇默写') sprintPractice.push(k); });
@@ -1886,7 +1891,7 @@ function showOverview(code){
   if(code!=='13000'&&code!=='15043'&&code!=='15044'){ html+='<div class="mod" onclick="showQA(\''+code+'\')"><div class="icon">📖</div><div class="name">主观题背诵</div><div class="cnt">'+qaCount+' 组资料</div></div>'; }
   if(code!=='13000'&&blankCount>0){ html+='<div class="mod" onclick="showBlanks(\''+code+'\')"><div class="icon">🔍</div><div class="name">挖空背诵</div><div class="cnt">'+blankCount+' 组</div></div>'; }
   if(code!=='13000'&&predCount>0){ html+='<div class="mod" onclick="showPrediction(\''+code+'\')"><div class="icon">⚡</div><div class="name">考前冲刺</div><div class="cnt">'+predCount+' 组</div></div>'; }
-  if(code!=='13000'&&code!=='15043'&&code!=='15044'&&code!=='15040'&&practiceCount>0){ html+='<div class="mod" onclick="showPractice(\''+code+'\')"><div class="icon">✏️</div><div class="name">练习/刷题</div><div class="cnt">'+practiceCount+' 套</div></div>'; } // 史纲/马原/新思想练习类习题已归入专项训练；11344 背诵资料走主观题背诵
+  if(code!=='13000'&&code!=='15043'&&code!=='15044'&&code!=='15040'&&practiceCount>0){ html+='<div class="mod" onclick="showPractice(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">'+practiceCount+' 套</div></div>'; } // 史纲/马原/新思想练习类习题已归入专项训练；11344 背诵资料走主观题背诵
   if(code!=='13000'&&hasTemplate){ html+='<div class="mod" onclick="((s.blanks&&s.blanks["万能答题模板"])?showRawBlanks(\''+code+'\',\'万能答题模板\'):showQAGroup(\''+code+'\',\'万能答题模板\',\'template\'))"><div class="icon">📋</div><div class="name">万能答题模板</div><div class="cnt">'+(hasTemplate?'1 份':'0 份')+'</div></div>'; }
   if(code!=='13000'){ html+='<div class="mod" onclick="showStudyStats()"><div class="icon">📊</div><div class="name">学习统计</div><div class="cnt">进度/打卡</div></div>'; }
   if(code==='13000'&&(s.blanks&&s.blanks['重点词汇默写'])){ html+='<div class="mod" onclick="showRawBlanks(\''+code+'\',\'重点词汇默写\')"><div class="icon">🖊️</div><div class="name">重点词汇默写</div><div class="cnt">1 份</div></div>'; }
@@ -1922,10 +1927,12 @@ function showModOverview(code,mod,title,icon){
     }
   }
   Array.prototype.forEach.call(items,function(it){
-    var label=escHtml(it.textContent);
+    var label=escHtml(setDispName(it.getAttribute('data-k')));
     var k=it.getAttribute('data-k');
     var m=it.getAttribute('data-mod');
-    html+='<div class="mod" style="padding:24px 14px" onclick="navGo(\''+code+'\',\''+m+'\',\''+String(k||'').replace(/'/g,"\\'")+'\')"><div class="name" style="font-size:14px;word-break:break-all">'+label+'</div><div class="cnt" style="color:#b5482e;font-weight:600;margin-top:8px">进入 →</div></div>';
+    var cntTxt='进入 →';
+    if(m==='practice'&&s&&s.sets&&s.sets[k]){ cntTxt=setItemCount(code,k)+' 题'; }
+    html+='<div class="mod" style="padding:24px 14px" onclick="navGo(\''+code+'\',\''+m+'\',\''+String(k||'').replace(/'/g,"\\'")+'\')"><div class="name" style="font-size:14px;word-break:break-all">'+label+'</div><div class="cnt" style="color:#b5482e;font-weight:600;margin-top:8px">'+cntTxt+'</div></div>';
   });
   html+='</div>';
   document.getElementById('main-content').innerHTML=html;
@@ -2040,15 +2047,16 @@ function showPrediction(code){
 
 function showPractice(code){
   setActive('practice');
-  if(showModOverview(code,'practice','练习/刷题','✏️')) return;
+  if(showModOverview(code,'practice','专项训练','🎯')) return;
   const s=DATA[code];
-  document.getElementById('tb-crumb').textContent='首页 / '+s.name+' / 练习/刷题';
+  document.getElementById('tb-crumb').textContent='首页 / '+s.name+' / 专项训练';
   var allSets = Object.keys(s.sets||{});
   var allQA = Object.keys(s.qa||{});
   
   var practiceSets = allSets.filter(function(k){
     if(/^\d{4}/.test(k)) return false;
     if(k==='官方笔记') return false;
+    if(k.indexOf('历年真题')>=0) return false;
     if(k.indexOf('黄金卷')>=0||k.indexOf('模拟')>=0||k.indexOf('预测')>=0||k.indexOf('押题')>=0) return false;
     return true;
   });
@@ -2068,14 +2076,16 @@ function showPractice(code){
   var skillSrc={};
   ['阅读判断专项真题讲解（2017-2022）','阅读选择专项真题讲解（2017-2022）','概括段落大意和补全句子专项真题讲解（2017-2022）','填句补文专项真题讲解（2017-2022）','填词补文·完型补文做题技巧总结（内部讲义下）','填词补文历年真题精讲（2017-2022）','完型补文做题法则与历年真题精讲（2017-2022）','考前押题作文','作文背诵模板','作文最新版','高频词汇','词组表','常考动词与时态变化（曹胖指定必背动词表）','常考副词与易考词性转换（附件二+附录1）','做题方法与技巧','应试技巧（新题型）','自考英语二课后题答案（教材课后练习参考答案）'].forEach(function(k){ skillSrc[k]=1; });
   practiceRaw = practiceRaw.filter(function(k){ return !skillSrc[k]; });
-  let html='<div style="font-size:17px;font-weight:700;margin-bottom:10px">练习/刷题</div>';
+  if(code==='11344'||code==='11501'||code==='00536'||code==='00537'||code==='00538'||code==='00539'||code==='00540'||code==='00821'||code==='00037'||code==='00541'||code==='11346'||code==='00816'||code==='13426'||code==='10396'||code==='00815'||code==='14287'){ practiceQA.length=0; practiceRaw.length=0; practiceSets=practiceSets.filter(function(k){ return k.indexOf('网校·章节练习')===0; }); }
+  let html='<div style="font-size:17px;font-weight:700;margin-bottom:10px">专项训练</div>';
   if(code==='13000'){ html+='<div style="font-size:13px;color:#888;margin-bottom:4px">七大题型专项训练已移至侧边栏「📝 专项训练」</div>'; }
   if(practiceSets.length===0&&practiceQA.length===0&&practiceRaw.length===0){
     html+='<div style="color:#767676;padding:20px">暂无资料</div>';
   }
   practiceSets.forEach(function(k){
     var tip=(code==='15043'&&k.indexOf('补漏百题斩')===0)?'<div class="m" style="color:#767676">内含与『高频选择题105题』部分重复题，作查漏用</div>':'';
-    html+='<div class="chap-row" onclick="navGo(\''+code+'\',\'sets\',\''+k+'\')"><div><div class="t">'+k+'</div>'+tip+'</div><div class="go">开始 →</div></div>';
+    var cnt=['choice','multi','short','essay'].reduce(function(a,t){var bl=s.sets[k]&&s.sets[k][t];return a+((bl&&bl.items)||[]).length;},0);
+    html+='<div class="chap-row" onclick="navGo(\''+code+'\',\'sets\',\''+k+'\')"><div><div class="t">'+k+'</div><div class="m">'+cnt+' 题</div>'+tip+'</div><div class="go">开始 →</div></div>';
   });
   practiceQA.forEach(function(k){
     html+='<div class="chap-row" onclick="showQAGroup(\''+code+'\',\''+k+'\',\'practice\')"><div><div class="t">'+k+'</div></div><div class="go">开始 →</div></div>';
@@ -2100,7 +2110,7 @@ function showSets(code){
   const s=DATA[code];
   document.getElementById('tb-crumb').textContent='首页 / '+s.name+' / 历年真题';
   let html='<div style="font-size:17px;font-weight:700;margin-bottom:4px">历年真题</div>';
-  var setKeys=Object.keys(s.sets);
+  var setKeys=Object.keys(s.sets).filter(function(k){ return k.indexOf('网校·章节练习')!==0; });
   if(code==='15043'){ setKeys=setKeys.filter(function(k){ return /^\d{4}/.test(k); }); } // 史纲真题区只列年份真题，高频/补漏/速记/模拟卷/笔记配套已在专项训练或考前预测区
   html+='<div style="font-size:13px;color:#767676;margin-bottom:10px">共 '+setKeys.length+' 套</div>';
   var yKeys=setKeys.filter(function(k){ return /^\d{4}/.test(k); }).sort(yearSetSort);
@@ -6046,6 +6056,8 @@ function showRawBlanks(code,k){
 function escHtml(t){
   return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+function setDispName(k){ return String(k||'').replace(/^网校·章节练习·/,''); }
+function setItemCount(code,k){ var s=window.DATA||DATA; var bl=s&&s[code]&&s[code].sets&&s[code].sets[k]; if(!bl) return 0; return ['choice','multi','short','essay'].reduce(function(a,t){var x=bl[t];return a+((x&&x.items)||[]).length;},0); }
 
 
 function pgref(t){ return (t||'').replace(/P\d{2,3}(?:-\d{2,3})?/g,'<span class="pgref">$&</span>'); }
@@ -9475,8 +9487,11 @@ function startQuiz(code,setName){
   if(setData && typeof setData==='object' && !setData.sections && !setData.choice && setData[setName] && (setData[setName].sections||setData[setName].choice)){
     setData=setData[setName];
   }
-  document.getElementById('tb-title').textContent=s.name+' · '+setName;
-  document.getElementById('tb-crumb').textContent='首页 / '+s.name+' / 历年真题 / '+setName;
+  document.getElementById('tb-title').textContent=s.name+' · '+setDispName(setName);
+  var __crumbSec='历年真题';
+  if(/黄金卷|模拟|预测|押题/.test(setName)) __crumbSec='考前冲刺';
+  else if(!(/^\d{4}/.test(setName)||setName.indexOf('历年真题')>=0)) __crumbSec='专项训练';
+  document.getElementById('tb-crumb').textContent='首页 / '+s.name+' / '+__crumbSec+' / '+setDispName(setName);
   // 英语 13000：全板块启用查词；真题/练习卷（sections 结构）额外启用答题样式
   if(code==='13000'){
     document.body.classList.add('eng-word-mode');
@@ -9690,7 +9705,7 @@ function renderQuizToMain(exam, onlyType, backExpr){
     if(!sec) return;
     const sh=document.createElement('div');
     sh.className='section-head';
-    sh.innerHTML='<div class="st">'+sec.head+'</div><div class="sd">'+(sec.desc||'')+'</div>';
+    sh.innerHTML='<div class="st">'+sec.head+'</div><div class="sd">'+setDispName(sec.desc||'')+'</div>';
     box.appendChild(sh);
     sec.items.forEach((item,idx)=>{
       var zloc=type+':'+idx;
@@ -10031,7 +10046,7 @@ function renderSections(sections,box){
     // 上下结构：标题在上、短文紧跟、题目在下
     const sh=document.createElement('div');
     sh.className='section-head';
-    sh.innerHTML='<div class="st">'+sec.head+'</div><div class="sd">'+(sec.desc||'')+'</div>';
+    sh.innerHTML='<div class="st">'+sec.head+'</div><div class="sd">'+setDispName(sec.desc||'')+'</div>';
     var pv=null; // 短文容器：passage 与翻译全文按钮共用（避免块级作用域丢失）
     if(sec.passage){
       pv=document.createElement('div');
@@ -12229,7 +12244,7 @@ window.showStudyStats=function(){
   lastAll.sort(function(a,b){ return b.ts-a.ts; });
   lastAll=lastAll.slice(0,8);
   if(lastAll.length){
-    var modLabel={'sets':'历年真题/模拟卷','qa':'主观题背诵','blanks':'挖空背诵','fcflip':'卡片速记','ks60':'考前60分','knowledge':'知识梳理','zx':'历年真题','template':'模板'};
+    var modLabel={'sets':'历年真题/模拟卷','qa':'主观题背诵','blanks':'挖空背诵','practice':'专项训练','fcflip':'卡片速记','ks60':'考前60分','knowledge':'知识梳理','zx':'历年真题','template':'模板'};
     html+='<div style="font-size:14px;font-weight:700;margin:14px 0 4px;color:#b5482e">继续学习（最近访问）</div>';
     lastAll.forEach(function(r){
       var nm=DATA[r.code]?DATA[r.code].name:r.code;
