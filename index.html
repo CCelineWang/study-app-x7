@@ -649,7 +649,7 @@ body.eng-exam-mode .q-text .qscore{color:var(--sub);font-size:13px;margin-right:
         <div class="subj" onclick="goSubject('14287')">
           <div class="code">课程代码 14287</div>
           <div class="name">唐诗宋词研究</div>
-          <div class="cnt">密训讲义+考前60分+高频考点</div>
+          <div class="cnt">考前60分讲义+必考汇总+高频考点</div>
         </div>
         <div class="subj" onclick="goSubject('00816')">
           <div class="code">课程代码 00816</div>
@@ -9429,6 +9429,18 @@ function kpCardRender(code,qtxt){
       html+='<div style="margin:5px 0;line-height:1.8;font-size:14px;color:#3a3128">'+bold(escHtml(l))+'</div>';
     });
     html+='</div>';
+    if(card.poems&&card.poems.length){
+      card.poems.forEach(function(po){
+        var plines=(po.lines||[]).filter(function(ln){return String(ln||'').trim();});
+        html+='<div style="background:#fff;border:1px solid #e9dfca;border-radius:10px;padding:12px 16px;margin:10px 0;text-align:center">';
+        if(po.title) html+='<div style="font-size:15px;font-weight:700;color:#3a3128;margin:2px 0 4px">'+escHtml(po.title)+'</div>';
+        if(po.author) html+='<div style="font-size:12.5px;color:#767676;margin:0 0 8px">'+escHtml(po.author)+'</div>';
+        if(po.note) html+='<div style="font-size:11.5px;color:#a08b63;margin:0 0 6px">'+escHtml(po.note)+'</div>';
+        var pbody=plines.map(function(ln){return '<div style="line-height:2.1;font-size:14px;color:#3a3128">'+escHtml(String(ln).trim())+'</div>';}).join('');
+        html+='<details class="kp-poem-fold" onclick="kpAccPoem(this)" ontoggle="kpPoemToggle(this)" style="text-align:center"><summary style="cursor:pointer;color:#b5482e;font-size:12.5px;list-style:none;outline:none">▸ 展开全文</summary><div style="margin-top:8px">'+pbody+'</div></details>';
+        html+='</div>';
+      });
+    }
     if(card.points&&card.points.length){
       html+='<div style="margin:14px 0 8px;padding-left:10px;border-left:4px solid #d8a24a;font-size:14px;font-weight:700;color:#b5482e">💡 知识点小总结</div>';
       card.points.forEach(function(p,i){
@@ -11139,6 +11151,13 @@ function kpRender(code,qtxt,item){
   var old=document.getElementById('kp-overlay');
   if(old) old.remove();
   document.body.appendChild(document.createRange().createContextualFragment(html));
+}
+function kpAccPoem(el){
+  var w=el.closest('.kp-body'); if(!w) return;
+  w.querySelectorAll('details.kp-poem-fold').forEach(function(d){ if(d!==el) d.open=false; });
+}
+function kpPoemToggle(el){
+  var s=el.querySelector('summary'); if(s) s.textContent=el.open?'▾ 收起':'▸ 展开全文';
 }
 function closeKp(){
   var el=document.getElementById('kp-overlay');
