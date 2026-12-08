@@ -1238,6 +1238,7 @@ function navChapters(code,mod,k){
   return out.length?out:null;
 }
 function navZxThird(code,k){
+  if(['14287','00816','13426','10396'].indexOf(code)>=0) return null; // set 拆分专项：侧边栏只列题型，资料源在类型页选择
   try{
     var qs=function(s){ return String(s).replace(/'/g,''); };
     var secs=zxSections(k,code);
@@ -1522,6 +1523,7 @@ function buildSidebar(code){
     html+='<div class="nav-item" data-mod="tips" onclick="setActive(\'tips\');showTips(\''+code+'\')">💡 万能答题技巧</div>';
   }
   var _bucketCodes={'14287':1,'00816':1,'13426':1,'10396':1};
+  var _zxTypeLab=[['单项选择题','（一）单项选择题'],['多项选择题','（二）多项选择题'],['简答题','（三）简答题'],['论述题','（四）论述题']];
   if(_bucketCodes[code]){
     var _bk=setBuckets(code);
     [['real','📝','历年真题'],['mock','📋','模拟试卷 · 冲刺卷'],['chapter','📖','章节练习'],['drill','🧩','专项必刷 · 速记']].forEach(function(_nb){
@@ -1550,10 +1552,10 @@ function buildSidebar(code){
     html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',zxTypes36);
   }
   if(code==='14287'){
-    html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',['单项选择题','多项选择题','简答题','论述题']);
+    html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',_zxTypeLab);
   }
   if(code==='00816'||code==='13426'||code==='10396'){
-    html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',['单项选择题','多项选择题','简答题','论述题']);
+    html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',_zxTypeLab);
   }
   if(code==='15043'){
     html+='<div class="nav-item nav-sec" data-mod="fcflip" onclick="toggleNavSec(\'fcflip\');showFlipCardsBlank(\'15043\',\'密押选择题考点100题\');setActive(\'fcflip\')"><span class="nav-toggle">▶</span>🃏 密押考点速记</div>'+sub('fcflip',['卡片速记','列表']);
