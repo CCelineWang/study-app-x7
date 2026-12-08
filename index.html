@@ -1526,7 +1526,8 @@ function buildSidebar(code){
     var _bk=setBuckets(code);
     [['real','📝','历年真题'],['mock','📋','模拟试卷 · 冲刺卷'],['chapter','📖','章节练习'],['drill','🧩','专项必刷 · 速记']].forEach(function(_nb){
       var _keys=_bk[_nb[0]]; if(!_keys.length) return;
-      html+='<div class="nav-item nav-sec" data-mod="sets" onclick="toggleNavSec(\'sets\');showSetBucket(\''+code+'\',\''+_nb[0]+'\')"><span class="nav-toggle">▶</span>'+_nb[1]+' '+_nb[2]+'</div>'+sub('sets',_keys);
+      var _mod='sets-'+_nb[0];
+      html+='<div class="nav-item nav-sec" data-mod="'+_mod+'" onclick="toggleNavSec(\''+_mod+'\');showSetBucket(\''+code+'\',\''+_nb[0]+'\')"><span class="nav-toggle">▶</span>'+_nb[1]+' '+_nb[2]+'</div>'+sub('sets',_keys);
     });
   }
   if(yearSets.length>0&&!_bucketCodes[code]){
