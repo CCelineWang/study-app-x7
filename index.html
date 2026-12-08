@@ -1521,7 +1521,14 @@ function buildSidebar(code){
   if(['15043','15044','15040'].indexOf(code)>=0){
     html+='<div class="nav-item" data-mod="tips" onclick="setActive(\'tips\');showTips(\''+code+'\')">💡 万能答题技巧</div>';
   }
-  if(yearSets.length>0){
+  if(code==='14287'){
+    var _bk14287=setBuckets('14287');
+    [['real','📝','历年真题'],['mock','📋','模拟试卷 · 冲刺卷'],['chapter','📖','章节练习']].forEach(function(_nb){
+      var _keys=_bk14287[_nb[0]]; if(!_keys.length) return;
+      html+='<div class="nav-item nav-sec" data-mod="sets" onclick="toggleNavSec(\'sets\');showSetBucket(\'14287\',\''+_nb[0]+'\')"><span class="nav-toggle">▶</span>'+_nb[1]+' '+_nb[2]+'</div>'+sub('sets',_keys);
+    });
+  }
+  if(yearSets.length>0&&code!=='14287'){
     html+='<div class="nav-item nav-sec" data-mod="sets" onclick="toggleNavSec(\'sets\');showSets(\''+code+'\')"><span class="nav-toggle">▶</span>📝 历年真题</div>'+sub('sets',yearSets);
   }
   if(code==='15043'){
@@ -1539,6 +1546,9 @@ function buildSidebar(code){
   if(code==='00536'){
     var zxTypes36=['单项选择题','简答题'];
     html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',zxTypes36);
+  }
+  if(code==='14287'){
+    html+='<div class="nav-item nav-sec" data-mod="zx" onclick="toggleNavSec(\'zx\');showZxHome(\''+code+'\')"><span class="nav-toggle">▶</span>🎯 专项训练</div>'+sub('zx',['单项选择题','多项选择题','简答题','论述题']);
   }
   if(code==='15043'){
     html+='<div class="nav-item nav-sec" data-mod="fcflip" onclick="toggleNavSec(\'fcflip\');showFlipCardsBlank(\'15043\',\'密押选择题考点100题\');setActive(\'fcflip\')"><span class="nav-toggle">▶</span>🃏 密押考点速记</div>'+sub('fcflip',['卡片速记','列表']);
@@ -1561,7 +1571,7 @@ function buildSidebar(code){
       html+='<div class="nav-item nav-sec" data-mod="blanks" onclick="toggleNavSec(\'blanks\');showBlanks(\''+code+'\')"><span class="nav-toggle">▶</span>🔍 挖空背诵</div>'+sub('blanks',__bk);
     }
   }
-  if(predSets.length+predQA.length+predRaw.length>0){
+  if(predSets.length+predQA.length+predRaw.length>0&&code!=='14287'){
     html+='<div class="nav-item nav-sec" data-mod="prediction" onclick="toggleNavSec(\'prediction\');showPrediction(\''+code+'\')"><span class="nav-toggle">▶</span>⚡ 考前冲刺</div>';
     if(predQA.length+predRaw.length>0){
       html+=group('prediction',[{icon:'📋',label:'试卷',items:predSets},{icon:'📝',label:'简答题',items:predQAShort},{icon:'📝',label:'论述题',items:predQAEssay},{icon:'📖',label:'带背/汇总',items:predQABeidai},{icon:'📄',label:'文本',items:predRaw},{icon:'📂',label:'其他',items:predQAOther}]);
@@ -1569,7 +1579,7 @@ function buildSidebar(code){
       html+=sub('prediction',predSets);
     }
   }
-  if(practiceSets.length+practiceQA.length+practiceRaw.length+coreBlanks.length>0){
+  if(practiceSets.length+practiceQA.length+practiceRaw.length+coreBlanks.length>0&&code!=='14287'){
     var skillSrc={};
     ['阅读判断专项真题讲解（2017-2022）','阅读选择专项真题讲解（2017-2022）','概括段落大意和补全句子专项真题讲解（2017-2022）','填句补文专项真题讲解（2017-2022）','填词补文·完型补文做题技巧总结（内部讲义下）','填词补文历年真题精讲（2017-2022）','完型补文做题法则与历年真题精讲（2017-2022）','考前押题作文','作文背诵模板','作文最新版','高频词汇','词组表','常考动词与时态变化（曹胖指定必背动词表）','常考副词与易考词性转换（附件二+附录1）','做题方法与技巧','应试技巧（新题型）','自考英语二课后题答案（教材课后练习参考答案）'].forEach(function(k){ skillSrc[k]=1; });
     var practiceRaw2=practiceRaw.filter(function(k){ return !skillSrc[k]; });
