@@ -3373,8 +3373,8 @@ function zxShortLabel(gr){
 }
 function zxSections(type,code){
   if(code==='14287'){
-    var all14287=Object.keys((DATA['14287']&&DATA['14287'].sets)||{});
-    return [['全部',all14287]];
+    var bk14=setBuckets('14287');
+    return [['历年真题',bk14.real],['模拟·冲刺',bk14.mock],['章节练习',bk14.chapter],['专项必刷',bk14.drill]].filter(function(g){ return g[1].length; });
   }
   if(code==='00536'){
     var S36={
