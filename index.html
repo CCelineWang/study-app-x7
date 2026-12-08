@@ -1883,15 +1883,20 @@ function showOverview(code){
   html+='<div class="mod-grid">';
   
   // Always show cards; hide 历年真题 card when the subject has no sets at all (e.g. 14287 无真题套卷)
-  if(Object.keys(s.sets||{}).length>0){ html+='<div class="mod" onclick="showSets(\''+code+'\')"><div class="icon">📝</div><div class="name">历年真题</div><div class="cnt">'+yearSets.length+' 套</div></div>'; }
+  if(code==='14287'){
+    var _bk=setBuckets(code);
+    var _card=function(b,icon,name){ var n=_bk[b].length; if(!n)return; html+='<div class="mod" onclick="showSetBucket(\''+code+'\',\''+b+'\')"><div class="icon">'+icon+'</div><div class="name">'+name+'</div><div class="cnt">'+n+' 套</div></div>'; };
+    _card('real','📝','历年真题'); _card('mock','📋','模拟试卷'); _card('chapter','📖','章节练习'); _card('drill','🎯','专项必刷');
+  }
+  if(code!=='14287'&&Object.keys(s.sets||{}).length>0){ html+='<div class="mod" onclick="showSets(\''+code+'\')"><div class="icon">📝</div><div class="name">历年真题</div><div class="cnt">'+yearSets.length+' 套</div></div>'; }
   if(code==='15043'){ html+='<div class="mod" onclick="showZxHome(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">5 题型 · 按真实卷分类</div></div>'; }
   if(code==='15044'){ html+='<div class="mod" onclick="showZxHome(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">3 题型 · 单选/简答/论述</div></div>'; }
   if(code==='15040'){ html+='<div class="mod" onclick="showZxHome(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">3 题型 · 单选/简答/论述</div></div>'; }
   if(code==='00536'){ html+='<div class="mod" onclick="showZxHome(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">2 题型 · 标点/黄金卷</div></div>'; }
   if(code!=='13000'&&code!=='15043'&&code!=='15044'){ html+='<div class="mod" onclick="showQA(\''+code+'\')"><div class="icon">📖</div><div class="name">主观题背诵</div><div class="cnt">'+qaCount+' 组资料</div></div>'; }
   if(code!=='13000'&&blankCount>0){ html+='<div class="mod" onclick="showBlanks(\''+code+'\')"><div class="icon">🔍</div><div class="name">挖空背诵</div><div class="cnt">'+blankCount+' 组</div></div>'; }
-  if(code!=='13000'&&predCount>0){ html+='<div class="mod" onclick="showPrediction(\''+code+'\')"><div class="icon">⚡</div><div class="name">考前冲刺</div><div class="cnt">'+predCount+' 组</div></div>'; }
-  if(code!=='13000'&&code!=='15043'&&code!=='15044'&&code!=='15040'&&practiceCount>0){ html+='<div class="mod" onclick="showPractice(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">'+practiceCount+' 套</div></div>'; } // 史纲/马原/新思想练习类习题已归入专项训练；11344 背诵资料走主观题背诵
+  if(code!=='13000'&&code!=='14287'&&predCount>0){ html+='<div class="mod" onclick="showPrediction(\''+code+'\')"><div class="icon">⚡</div><div class="name">考前冲刺</div><div class="cnt">'+predCount+' 组</div></div>'; }
+  if(code!=='13000'&&code!=='14287'&&code!=='15043'&&code!=='15044'&&code!=='15040'&&practiceCount>0){ html+='<div class="mod" onclick="showPractice(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">'+practiceCount+' 套</div></div>'; } // 史纲/马原/新思想练习类习题已归入专项训练；11344 背诵资料走主观题背诵
   if(code!=='13000'&&hasTemplate){ html+='<div class="mod" onclick="((s.blanks&&s.blanks["万能答题模板"])?showRawBlanks(\''+code+'\',\'万能答题模板\'):showQAGroup(\''+code+'\',\'万能答题模板\',\'template\'))"><div class="icon">📋</div><div class="name">万能答题模板</div><div class="cnt">'+(hasTemplate?'1 份':'0 份')+'</div></div>'; }
   if(code!=='13000'){ html+='<div class="mod" onclick="showStudyStats()"><div class="icon">📊</div><div class="name">学习统计</div><div class="cnt">进度/打卡</div></div>'; }
   if(code==='13000'&&(s.blanks&&s.blanks['重点词汇默写'])){ html+='<div class="mod" onclick="showRawBlanks(\''+code+'\',\'重点词汇默写\')"><div class="icon">🖊️</div><div class="name">重点词汇默写</div><div class="cnt">1 份</div></div>'; }
@@ -2102,7 +2107,43 @@ function yearSetSort(a,b){
   var va=parseInt(ma[1],10)*100+parseInt(ma[2],10), vb=parseInt(mb[1],10)*100+parseInt(mb[2],10);
   return vb-va;
 }
+
+function classifySetKey(k){
+  if(!k) return 'drill';
+  if(k.indexOf('网校·章节练习')===0) return 'chapter';
+  if(/^\d{4}/.test(k)||k.indexOf('历年真题')>=0) return 'real';
+  if(/黄金卷|模拟|预测|押题|密押|考前|决胜/.test(k)) return 'mock';
+  return 'drill';
+}
+function setBuckets(code){
+  var s=DATA[code]; var b={real:[],mock:[],chapter:[],drill:[]};
+  Object.keys((s&&s.sets)||{}).forEach(function(k){ b[classifySetKey(k)].push(k); });
+  b.real.sort(yearSetSort);
+  return b;
+}
+var BUCKET_NAME={real:'历年真题',mock:'模拟试卷 · 冲刺卷',chapter:'章节练习',drill:'专项必刷 · 速记'};
+function showSetBucket(code,bucket){
+  setActive('sets');
+  var s=DATA[code];
+  var keys=(setBuckets(code)[bucket])||[];
+  var html='<div style="font-size:17px;font-weight:700;margin-bottom:4px">'+BUCKET_NAME[bucket]+'</div>';
+  html+='<div style="font-size:13px;color:#767676;margin-bottom:10px">共 '+keys.length+' 套</div>';
+  keys.forEach(function(k){
+    var d=s.sets[k]; if(!d) return;
+    var cn=(d.choice&&d.choice.items||[]).length, mn=(d.multi&&d.multi.items||[]).length,
+        sn=(d.short&&d.short.items||[]).length, en=(d.essay&&d.essay.items||[]).length;
+    var meta=[]; if(cn)meta.push('单选'+cn); if(mn)meta.push('多选'+mn); if(sn)meta.push('简答'+sn); if(en)meta.push('论述'+en); meta=meta.join(' · ');
+    var dn=0; try{ var sv=JSON.parse(localStorage.getItem('zikao_exam_ans_'+code+'__'+k)||'{}'); dn=Object.keys(sv).length; }catch(e){}
+    var esc=k.replace(/'/g,"\\'");
+    var title=(bucket==='chapter')?setDispName(k):k.replace(/^网校·/,'');
+    var wsTag=(k.indexOf('网校·')===0&&bucket!=='chapter')?' <span style="color:#999;font-size:12px">网校版</span>':'';
+    html+='<div class="chap-row" onclick="navGo(\''+code+'\',\'sets\',\''+esc+'\')"><div><div class="t">'+title+wsTag+'</div><div class="m">'+meta+'</div></div>'+(dn>0?'<span style="font-size:12px;color:#2d6a4f;background:#e9f7ee;border-radius:8px;padding:1px 7px;flex:none">已答 '+dn+'</span>':'')+'<div class="go">开始 →</div></div>';
+  });
+  if(!keys.length) html+='<div style="color:#767676;padding:20px">暂无资料</div>';
+  document.getElementById('main-content').innerHTML=html;
+}
 function showSets(code){
+  if(code==='14287'){ showSetBucket(code,'real'); return; }
   document.body.classList.remove('eng-exam-mode');
   if(code==='13000'){ document.body.classList.add('eng-word-mode'); bindEngTranslate(); }
   else { document.body.classList.remove('eng-word-mode'); }
