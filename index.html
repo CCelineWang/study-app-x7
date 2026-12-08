@@ -1887,6 +1887,7 @@ function showOverview(code){
     var _bk=setBuckets(code);
     var _card=function(b,icon,name){ var n=_bk[b].length; if(!n)return; html+='<div class="mod" onclick="showSetBucket(\''+code+'\',\''+b+'\')"><div class="icon">'+icon+'</div><div class="name">'+name+'</div><div class="cnt">'+n+' 套</div></div>'; };
     _card('real','📝','历年真题'); _card('mock','📋','模拟试卷'); _card('chapter','📖','章节练习'); _card('drill','🎯','专项必刷');
+    html+='<div class="mod" onclick="showZxHome(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">4 题型 · 按题型集中刷</div></div>';
   }
   if(code!=='14287'&&Object.keys(s.sets||{}).length>0){ html+='<div class="mod" onclick="showSets(\''+code+'\')"><div class="icon">📝</div><div class="name">历年真题</div><div class="cnt">'+yearSets.length+' 套</div></div>'; }
   if(code==='15043'){ html+='<div class="mod" onclick="showZxHome(\''+code+'\')"><div class="icon">🎯</div><div class="name">专项训练</div><div class="cnt">5 题型 · 按真实卷分类</div></div>'; }
@@ -3260,6 +3261,22 @@ function zxSrc15043(){
   };
   return ZX_SRC_15043;
 }
+/* ===== 14287 专项训练（单选/多选/简答/论述，跨全部真题·模拟·章节卷聚合，题源均来自现有 sets，未新增内容） ===== */
+var ZX_SRC_14287=null;
+function zxSrc14287(){
+  if(ZX_SRC_14287) return ZX_SRC_14287;
+  function grp(key,kind){ return {key:key,kind:kind}; }
+  var sets=(DATA['14287']&&DATA['14287'].sets)||{};
+  var keys=Object.keys(sets);
+  function byKind(kind){ return keys.filter(function(k){ var sec=sets[k]&&sets[k][kind]; return sec&&sec.items&&sec.items.length; }).map(function(k){ return grp(k,kind); }); }
+  ZX_SRC_14287={
+    '单项选择题':byKind('choice'),
+    '多项选择题':byKind('multi'),
+    '简答题':byKind('short'),
+    '论述题':byKind('essay')
+  };
+  return ZX_SRC_14287;
+}
 /* ===== 马原 15044 专项训练（单选=考前预测54题；简答/论述=主观题合并库按题型过滤） ===== */
 var ZX_SRC_15044=null;
 function zxSrc15044(){
@@ -3286,6 +3303,7 @@ function zxSrc15040(){
   return ZX_SRC_15040;
 }
 function zxSrcFor(code,type){ // 按科目分发专项训练资料源
+  if(code==='14287') return zxSrc14287()[type]||[];
   if(code==='15044') return zxSrc15044()[type]||[];
   if(code==='15040') return zxSrc15040()[type]||[];
   if(code==='00536') return zxSrc00536()[type]||[]; // 古代汉语专项训练：标点题真题总结/考前黄金卷已并入 sets 非年份 key，直接读
@@ -3342,6 +3360,10 @@ function zxShortLabel(gr){
   return gr.key;
 }
 function zxSections(type,code){
+  if(code==='14287'){
+    var all14287=Object.keys((DATA['14287']&&DATA['14287'].sets)||{});
+    return [['全部',all14287]];
+  }
   if(code==='00536'){
     var S36={
       '单项选择题':[['专项刷题',['考前黄金卷']]],
@@ -3561,8 +3583,8 @@ function showZxHome(code){
   document.getElementById('tb-title').textContent=s.name+' · 专项训练';
   var html='<span class="back2" onclick="backToSubject()">← 返回</span>';
   html+='<div style="font-size:17px;font-weight:700;margin:4px 0 8px">🎯 专项训练 · 按真实卷题型分类刷题</div>';
-  html+='<div style="font-size:13px;color:#767676;margin-bottom:10px">'+(code==='15044'?'单项选择题、简答题、论述题为考试题型，题目来自考前预测 54 题与 11 份主观题资料合并库，未新增内容':(code==='15040'?'单项选择题、简答题、论述题为考试题型，题目来自真题 4 套、考前黄金卷与补漏百题斩，未新增内容':'单项选择题、简答题、论述题为考试题型；多项选择题、填空题来自速记练习。题目均来自现有资料，未新增内容'))+'</div>';
-  var types=(code==='15044')?['单项选择题','简答题','论述题']:(code==='15040')?['单项选择题','简答题','论述题']:['单项选择题','多项选择题','填空题','简答题','论述题'];
+  html+='<div style="font-size:13px;color:#767676;margin-bottom:10px">'+(code==='15044'?'单项选择题、简答题、论述题为考试题型，题目来自考前预测 54 题与 11 份主观题资料合并库，未新增内容':(code==='15040'?'单项选择题、简答题、论述题为考试题型，题目来自真题 4 套、考前黄金卷与补漏百题斩，未新增内容':(code==='14287'?'单项选择、多项选择、简答、论述为考试题型，题目来自现有真题、模拟与章节练习，未新增内容':'单项选择题、简答题、论述题为考试题型；多项选择题、填空题来自速记练习。题目均来自现有资料，未新增内容')))+'</div>';
+  var types=(code==='15044'||code==='15040')?['单项选择题','简答题','论述题']:(code==='14287')?['单项选择题','多项选择题','简答题','论述题']:['单项选择题','多项选择题','填空题','简答题','论述题'];
   for(var i=0;i<types.length;i++){
     var t=types[i];
     var cnt=0;
