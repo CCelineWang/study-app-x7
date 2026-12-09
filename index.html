@@ -1229,11 +1229,12 @@ function navChapters(code,mod,k){
   if(!(typeof DATA!=='undefined'&&DATA[code])) return null;
   var ok=(code==='15043'&&(k==='考点磨练'||k==='考前60分'||k==='考前30天'||k==='2510提分宝典'||k==='笔记汇总'||k==='考前10页纸'||k==='密押'))||
          (code==='15044'&&(k==='考前60分'||k==='考前30天'||k==='考前10页纸'||k==='密押'))||
-         (code==='15040'&&k==='思维导图')||(code==='15044'&&k==='思维导图');
+         (code==='15040'&&k==='思维导图')||(code==='15044'&&k==='思维导图')||
+         (code==='00816'&&k==='讲义·第四章 艺术作品心理蕴涵');
   if(!ok) return null;
   var v=DATA[code].blanks[k];
   if(!v||!Array.isArray(v)) return null;
-  var topRe=code==='15044'?/^(绪?论|导论|第[一二三四五六七八九十]+章|[一二三四五六七八九十]、)/:(code==='15040'?/^(习近平新时代中国特色社会主义思想|导论|第[一二三四五六七八九十]+章)/:/^(第[一二三四五六七八九十]+部分|第[一二三四五六七八九十]+章)/);
+  var topRe=code==='15044'?/^(绪?论|导论|第[一二三四五六七八九十]+章|[一二三四五六七八九十]、)/:(code==='15040'?/^(习近平新时代中国特色社会主义思想|导论|第[一二三四五六七八九十]+章)/:(code==='00816'?/^(第四章|第[一二三四五六七八九十]+节|[一二三四五六七八九十]、)/:/^(第[一二三四五六七八九十]+部分|第[一二三四五六七八九十]+章)/));
   var out=[]; v.forEach(function(it){ if(it&&it.header&&topRe.test(it.header)) out.push(it.header); });
   return out.length?out:null;
 }
@@ -6258,6 +6259,18 @@ window.mmFold=function(rt){
   if(body.style.display==='none'){ body.style.display=''; fold.textContent='收起 −'; }
   else { body.style.display='none'; fold.textContent='展开 +'; }
 };
+/* 讲义样板：定义/对比两栏表（复用 mt-tbl 样式）；table={cap,rows:[[左,右],...]}，右列空整行通栏 */
+window.renderLectureTable=function(table){
+  if(!table||!Array.isArray(table.rows)||!table.rows.length) return '';
+  var h='';
+  if(table.cap) h+='<div class="mt-sec">'+escHtml(table.cap)+'</div>';
+  h+='<div style="overflow-x:auto;margin:4px 0 8px"><table class="mt-tbl">';
+  table.rows.forEach(function(r){
+    var L=escHtml(String(r[0]||'')), R=escHtml(String(r[1]||''));
+    h+= R.trim()? '<tr><td class="mt-l">'+L+'</td><td class="mt-r">'+R+'</td></tr>' : '<tr><td class="mt-full" colspan="2">'+L+'</td></tr>';
+  });
+  h+='</table></div>'; return h;
+};
 /* 补挖：对纯文本段自动挖掉年份/书名号《》/引号「」『』“”类确定考点；每行最多挖3处，点击揭晓 */
 function autoBlank(txt){
   var re=/((?:18|19|20)\d{2}年)|(《[^《》]{1,24}》)|([「『“][^」』”]{1,20}[」』”])|(?:是|为|即|叫做|称为|又称)([^，。；、：（）]{2,8})(?=[，。；、）])/g;
@@ -8790,6 +8803,7 @@ const MM15040={
  ]
 };
 const MM15044 = window.ZK_MM15044 = {};
+const MM00816 = window.ZK_MM00816 || (window.ZK_MM00816 = {});
 const MINDMAP={
  '1':[{root:'反对外国侵略的斗争',sects:[
   {s:'第一节 鸦片战争前的中国和世界',items:['鸦片战争前的中国','鸦片战争前的世界']},
@@ -9019,13 +9033,16 @@ function startBlankReview(code,k){
   }
   if((code==='15043'&&(k==='考点磨练'||k==='考前60分'||k==='考前30天'||k==='2510提分宝典'||k==='笔记汇总'||k==='考前10页纸'||k==='密押'))||
      (code==='15044'&&(k==='考前60分'||k==='考前30天'||k==='考前10页纸'||k==='密押'))||
-     (code==='15040'&&k==='思维导图')||(code==='15044'&&k==='思维导图')){
+     (code==='15040'&&k==='思维导图')||(code==='15044'&&k==='思维导图')||
+     (code==='00816'&&k==='讲义·第四章 艺术作品心理蕴涵')){
     // 章/节折叠导航：顶层 header=章块（可折叠+条数），二级 header=小节标题，条目=考点+内容
     let topRe=code==='15044'
       ? /^(绪?论|导论|第[一二三四五六七八九十]+章|[一二三四五六七八九十]、)/
       : (code==='15040'
         ? /^(习近平新时代中国特色社会主义思想|导论|第[一二三四五六七八九十]+章)/
-        : /^(第[一二三四五六七八九十]+部分|第[一二三四五六七八九十]+章)/);
+        : (code==='00816'
+          ? /^(第四章|第[一二三四五六七八九十]+节|[一二三四五六七八九十]、)/
+          : /^(第[一二三四五六七八九十]+部分|第[一二三四五六七八九十]+章)/));
     let groups=[]; let cur=null;
     (items||[]).forEach(function(item,idx){
       var zhdr=ZP_get(code,'blank',k,idx,'header',null);
@@ -9111,7 +9128,7 @@ function startBlankReview(code,k){
         html+='<div class="kt-sec-hd'+(ktPlain?' kt-plain':'')+'" data-ze="'+code+'|blank|'+k+'|'+g.idx+'|header|" data-cur="'+escAttr(g.h)+'"'+(ktFold?' onclick="ktToggle('+gi+')"':'')+'><span class="kt-arrow">'+(ktFold?(ktCollapse?'▸':'▾'):'')+'</span><span class="kt-sec-name'+(kt10?' ks10-sec':'')+'">'+escHtml(g.h)+'</span><span class="kt-cnt">'+g.cnt+' 条</span></div>';
         html+='<div class="kt-sec-body"'+(ktFold&&ktCollapse?' style="display:none"':'')+'>';
       }
-var mmaps=(code==='15043'&&k==='笔记汇总')?MINDMAP[String(gi+1)]:((code==='15040'&&k==='思维导图')?MM15040[String(gi+1)]:((code==='15044'&&k==='思维导图')?MM15044[String(gi+1)]:null));
+var mmaps=(code==='15043'&&k==='笔记汇总')?MINDMAP[String(gi+1)]:((code==='15040'&&k==='思维导图')?MM15040[String(gi+1)]:((code==='15044'&&k==='思维导图')?MM15044[String(gi+1)]:((code==='00816'&&k==='讲义·第四章 艺术作品心理蕴涵')?MM00816[String(gi+1)]:null)));
       if(mmaps&&mmaps.length){
         html+='<div class="mm-wrap"><div class="mm-cap">一、教材结构图</div>';
         mmaps.forEach(function(mp,mi){
@@ -9159,6 +9176,7 @@ var mmaps=(code==='15043'&&k==='笔记汇总')?MINDMAP[String(gi+1)]:((code==='1
               if(/^二、/.test(it.h)) scls+=' kt-zhang';
               else if(/^（[一二三四五六七八九十]）/.test(it.h)) scls+=' kt-part';
               html+='<div class="'+scls+'" data-ze="'+code+'|blank|'+k+'|'+it.idx+'|header|" data-cur="'+escAttr(it.h)+'">'+escHtml(it.h)+'</div>';
+              if(hitem.table) html+=renderLectureTable(hitem.table);
             }
           }
         } else {
@@ -9430,8 +9448,13 @@ function kpInjectBlank(code,k){
   if(!box) return;
   if(!window.__kpCards||!window.__kpCards[code]){
     if(window.__kpLoadingBlank===code) return;
+    if(window.__kpFailedBlank&&window.__kpFailedBlank[code]) return;
     window.__kpLoadingBlank=code;
-    ZK_load(['data_knowledge_'+code+'.js'], function(){ window.__kpLoadingBlank=''; kpInjectBlank(code,k); });
+    ZK_load(['data_knowledge_'+code+'.js'], function(){
+      window.__kpLoadingBlank='';
+      if(window.__kpCards&&window.__kpCards[code]){ kpInjectBlank(code,k); }
+      else { window.__kpFailedBlank=window.__kpFailedBlank||{}; window.__kpFailedBlank[code]=true; }
+    });
     return;
   }
   function isHead(n){ return n.classList&&(n.classList.contains('kt-subhd')||n.classList.contains('blank-kdhead')||n.classList.contains('blank-sec')||n.classList.contains('kt-sec-hd')); }
