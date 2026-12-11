@@ -1410,7 +1410,8 @@ function buildSidebar(code){
   const predRaw=allBlanks.filter(function(k){ var v=s.blanks[k]; if(!(v&&v.type==='raw'&&k!=='万能答题模板')) return false; return isPredKw(k)&&k!=='考前押题作文'; });
   const practiceRaw=allBlanks.filter(function(k){ var v=s.blanks[k]; if(!(v&&v.type==='raw'&&k!=='万能答题模板')) return false; return !isPredKw(k); });
   const coreBlanks=allBlanks.filter(function(k){ var v=s.blanks[k]; return v&&v.type!=='raw'&&k.indexOf('核心考点')>=0; });
-  const blankCards=allBlanks.filter(function(k){ var v=s.blanks[k]; return v&&v.type!=='raw'&&k.indexOf('核心考点')<0&&k!=='万能答题模板'; });
+  // 大纲为 raw 考点清单、无专用卡片入口，列入挖空背诵子项；其余 raw 组维持原考前/练习专用卡片归属
+  const blankCards=allBlanks.filter(function(k){ var v=s.blanks[k]; if(!v||k.indexOf('核心考点')>=0||k==='万能答题模板') return false; if(v.type!=='raw') return true; return code==='00816'&&k==='网校·考试大纲'; });
   const hasTpl=!!((s.qa&&s.qa['万能答题模板'])||(s.blanks&&s.blanks["万能答题模板"]));
   if(code==='15044'||code==='15040'||code==='11344'||code==='11501'||code==='00536'||code==='00537'||code==='00538'||code==='00539'||code==='00540'||code==='00821'||code==='00037'||code==='00541'||code==='11346'||code==='00816'||code==='13426'||code==='10396'||code==='00815'||code==='14287'){ practiceQA.length=0; practiceRaw.length=0; practiceSets=practiceSets.filter(function(k){ return k.indexOf('网校·章节练习')===0; }); } // 马原/新思想练习类主观题已全部并入专项训练；11344 及 9 门汉语言课背诵资料只走主观题背诵（声明后再清空）；00816/13426/10396/00815 广东选修背诵资料同理只走主观题背诵；14287 唐诗宋词研究无练习/真题套卷，背诵资料只走主观题背诵
   function esc(k){ return k.replace(/'/g,''); }
