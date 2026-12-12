@@ -1518,7 +1518,8 @@ function buildSidebar(code){
   let html='<div class="nav-item" onclick="showHome()">← 返回首页</div>';
   html+='<div class="nav-section">'+s.name+'</div>';
   html+='<div class="nav-item" data-mod="overview" onclick="showOverview(\''+code+'\')">🏠 总览</div>';
-  if(yearSets.length>0 && ['14287','00816','13426','10396'].indexOf(code)<0){
+  var _hasPred=window.ZK_PRED&&window.ZK_PRED[code];
+  if((yearSets.length>0 && ['14287','00816','13426','10396'].indexOf(code)<0)||_hasPred){
     html+='<div class="nav-item" data-mod="pred" onclick="setActive(\'pred\');showPred(\''+code+'\')">🔮 真题预测</div>';
   }
   if(['15043','15044','15040'].indexOf(code)>=0){
@@ -6143,6 +6144,13 @@ function showRawBlanks(code,k){
   } else if(v.content){
     html+='<div style="white-space:pre-wrap;line-height:1.9;font-size:15px;padding:10px 4px">'+escHtml(v.content)+'</div>';
   } else if(Array.isArray(v.sections)&&v.sections.length){
+    if(v.poemHot){
+      for(var _hi=0;_hi<v.sections.length;_hi++){
+        var _hs=v.sections[_hi]||{};
+        html+='<div class="blank-sec">'+escHtml(_hs.h||'')+'</div>';
+        html+=renderHotPoem(_hs);
+      }
+    } else {
     var _poemMode=blankIsPoem(v), _lecMode=!_poemMode&&blankIsLecture(v,k);
     for(var _i=0;_i<v.sections.length;_i++){
       var _sec=v.sections[_i]||{};
@@ -6150,6 +6158,7 @@ function showRawBlanks(code,k){
       if(_poemMode){ html+=renderPoemRaw(_sec); }
       else if(_lecMode){ html+=renderLectureRaw(_sec); }
       else { html+='<div style="white-space:pre-wrap;line-height:1.9;font-size:15px;padding:10px 4px">'+escHtml(_sec.c||'')+'</div>'; }
+    }
     }
   } else {
     html+='<div style="padding:10px 4px;color:#888">（该资料暂无内容）</div>';
@@ -6177,6 +6186,26 @@ function _joinWrap(a,b){
   a=String(a).replace(/\s+$/,''); b=String(b).replace(/^\s+/,'');
   if(a && /[A-Za-z0-9)]$/.test(a) && /^[A-Za-z0-9(]/.test(b)) return a+' '+b;
   return a+b;
+}
+function hotInline(text){
+  return String(text).split(/〖H〗|〖\/H〗/).map(function(seg,i){
+    var e=escHtml(seg); return i%2===1?'<span style="color:#b5482e;font-weight:700">'+e+'</span>':e;
+  }).join('');
+}
+function renderHotPoem(sec){
+  var lines=String(sec.c||'').split('\n'),author='',note='',body=[];
+  lines.forEach(function(raw){
+    var ln=raw;
+    if(ln.indexOf('@@AUTH@@')===0){author=ln.slice(8);return;}
+    if(ln.indexOf('@@NOTE@@')===0){note=ln.slice(8);return;}
+    if(ln.trim())body.push(ln);
+  });
+  var align=author?'center':'left';
+  var h='<div style="padding:8px 4px">';
+  if(author)h+='<div style="text-align:center;color:#888;font-size:13px;margin:4px 0 2px">'+escHtml(author)+'</div>';
+  if(note)h+='<div style="text-align:center;color:#999;font-size:12px;margin-bottom:4px">'+escHtml(note)+'</div>';
+  h+='<div style="white-space:pre-wrap;text-align:'+align+';line-height:2;font-size:15px;padding:4px 0">'+body.map(hotInline).join('<br>')+'</div></div>';
+  return h;
 }
 function renderPoemRaw(sec){
   var lines=String(sec.c||'').split('\n'), blocks=[], prev=null;
