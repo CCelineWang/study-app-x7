@@ -1518,6 +1518,9 @@ function buildSidebar(code){
   let html='<div class="nav-item" onclick="showHome()">← 返回首页</div>';
   html+='<div class="nav-section">'+s.name+'</div>';
   html+='<div class="nav-item" data-mod="overview" onclick="showOverview(\''+code+'\')">🏠 总览</div>';
+  if(window.ZK_SPRINT&&window.ZK_SPRINT[code]){
+    html+='<div class="nav-item" data-mod="sprint" onclick="setActive(\'sprint\');showSprintSheet(\''+code+'\')">🚀 考前冲刺单页</div>';
+  }
   var _hasPred=window.ZK_PRED&&window.ZK_PRED[code];
   if((yearSets.length>0 && ['14287','00816','13426','10396'].indexOf(code)<0)||_hasPred){
     html+='<div class="nav-item" data-mod="pred" onclick="setActive(\'pred\');showPred(\''+code+'\')">🔮 真题预测</div>';
@@ -1639,6 +1642,69 @@ function buildSidebar(code){
   }
   sb.innerHTML=html;
   initSbDivider();
+}
+
+/* ===== 考前冲刺单页：倒计时作战安排 + 简答/论述预测（依据本平台已录真题的结构规律推断） ===== */
+function showSprintSheet(code){
+  cleanupEngTranslate();
+  document.body.classList.remove('eng-exam-mode');
+  document.body.classList.remove('eng-word-mode');
+  setActive('sprint');
+  var s=DATA[code]||{name:''};
+  var S=(window.ZK_SPRINT||{})[code]||{};
+  var tbt=document.getElementById('tb-crumb'); if(tbt) tbt.textContent='首页 / '+s.name+' / 考前冲刺单页';
+  var tbt2=document.getElementById('tb-title'); if(tbt2) tbt2.textContent=s.name+' · 考前冲刺单页';
+  function badge(lv){
+    var c='#6b7a5e', bg='#eef2e8';
+    if(lv==='必考级'){ c='#b5482e'; bg='#fbeee9'; }
+    else if(lv==='高'){ c='#b3771f'; bg='#fdf3e3'; }
+    return '<span style="font-size:11px;padding:1px 7px;border-radius:9px;color:'+c+';background:'+bg+';border:1px solid '+c+'33;margin-left:6px;white-space:nowrap">'+lv+'</span>';
+  }
+  function card(i,it,ol){
+    var h='<div style="border:1px solid #e7e1d6;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fffdf9">';
+    h+='<div style="font-size:14.5px;font-weight:700;line-height:1.55;color:#2b2b2b">'+i+'. '+it.q+badge(it.level||'中')+'</div>';
+    h+='<'+(ol?'ol':'ul')+' style="margin:6px 0 0 18px;padding:0;font-size:13.5px;line-height:1.7;color:#3a3a3a">';
+    (it.frame||[]).forEach(function(x){ h+='<li style="margin:2px 0">'+x+'</li>'; });
+    h+='</'+(ol?'ol':'ul')+'></div>';
+    return h;
+  }
+  var h='';
+  h+='<div style="font-size:18px;font-weight:700;margin:4px 0 6px">🚀 '+(S.title||'考前冲刺单页')+'</div>';
+  h+='<div style="font-size:13px;color:#b5482e;margin-bottom:10px">'+(S.countdown||'')+'</div>';
+  if(S.basis&&S.basis.length){
+    h+='<div style="background:#f7f4ec;border-left:3px solid #b5482e;border-radius:6px;padding:9px 12px;margin:8px 0 14px">';
+    h+='<div style="font-size:13.5px;font-weight:700;color:#8a3a24;margin-bottom:4px">📌 这份预测是怎么来的</div>';
+    h+='<ul style="margin:0 0 0 16px;padding:0;font-size:13px;line-height:1.7;color:#4a4a44">';
+    S.basis.forEach(function(x){ h+='<li style="margin:2px 0">'+x+'</li>'; });
+    h+='</ul></div>';
+  }
+  if(S.short&&S.short.length){
+    h+='<div style="font-size:15px;font-weight:700;color:#8a3a24;margin:14px 0 4px">📝 简答预测 · '+S.short.length+' 题（先背骨架，考场按骨架填例子）</div>';
+    S.short.forEach(function(it,i){ h+=card(i+1,it,false); });
+  }
+  if(S.essay&&S.essay.length){
+    h+='<div style="font-size:15px;font-weight:700;color:#8a3a24;margin:18px 0 4px">🧠 论述预测 · '+S.essay.length+' 题（三段式，每段一句观点＋一个例证）</div>';
+    S.essay.forEach(function(it,i){ h+=card(i+1,it,true); });
+  }
+  if(S.days&&S.days.length){
+    h+='<div style="font-size:15px;font-weight:700;color:#8a3a24;margin:18px 0 6px">🗓 14 天倒排（今天起按顺序做，做完打勾）</div>';
+    h+='<div style="border:1px solid #e7e1d6;border-radius:10px;overflow:hidden">';
+    S.days.forEach(function(d,i){
+      h+='<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 11px;font-size:13.5px;line-height:1.6;'+(i%2?'background:#fbf9f4;':'background:#fffdf9;')+'border-top:'+(i?'1px solid #efeade;':'0')+'">';
+      h+='<span style="flex:0 0 44px;font-weight:700;color:#b5482e;font-size:12.5px">'+d.d+'</span><span style="flex:1;color:#3a3a3a">'+d.t+'</span></div>';
+    });
+    h+='</div>';
+  }
+  if(S.warn&&S.warn.length){
+    h+='<div style="background:#fdf6ef;border:1px solid #f0dccb;border-radius:8px;padding:9px 12px;margin:14px 0 6px">';
+    h+='<div style="font-size:13.5px;font-weight:700;color:#a1522b;margin-bottom:4px">⚠️ 这次最容易丢分的三处</div>';
+    h+='<ul style="margin:0 0 0 16px;padding:0;font-size:13px;line-height:1.7;color:#5a4a3d">';
+    S.warn.forEach(function(x){ h+='<li style="margin:2px 0">'+x+'</li>'; });
+    h+='</ul></div>';
+  }
+  h+='<div style="font-size:12px;color:#999;margin:12px 0 20px">预测按已录两套真题的结构规律推断，不是官方押题；考场上先写有把握的骨架，再补例子。</div>';
+  var box=document.getElementById('main-content');
+  if(box){ box.innerHTML=h; try{ window.scrollTo(0,0); }catch(e){} }
 }
 
 /* ===== 真题预测板块：基于近十年真题出题规律统计推断（数据为规律推测，非官方押题） ===== */
